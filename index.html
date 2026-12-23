@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bilshi Vehicles">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Bilshi Vehicles · Bilshi Transports</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+:root{
+  --bg:#eaf1fb;--card:rgba(255,255,255,.86);--text:#162033;--muted:#66728a;
+  --primary:#0b5fff;--primary2:#4aa3ff;--ok:#17a35a;--warn:#f08c00;--danger:#e03131;
+  --line:rgba(20,40,90,.10);--shadow:0 10px 30px rgba(20,50,110,.12);--radius:20px;
+  --grad:linear-gradient(135deg,#0b5fff 0%,#3b8cff 55%,#62b3ff 100%);
+}
+body.dark{
+  --bg:#0a1020;--card:rgba(24,33,52,.86);--text:#e9eef9;--muted:#9aa7c2;
+  --line:rgba(160,190,255,.12);--shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;position:relative;overflow-x:hidden;transition:background .4s,color .4s;letter-spacing:.1px}
+.hidden{display:none!important}
+
+/* animated background */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 600px at 10% -10%,rgba(11,95,255,.18),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(74,163,255,.22),transparent 60%),var(--bg)}
+.bg span{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:float 14s ease-in-out infinite}
+.bg span:nth-child(1){width:340px;height:340px;background:#8fc4ff;top:-80px;left:-80px}
+.bg span:nth-child(2){width:280px;height:280px;background:#b9d9ff;bottom:-60px;right:-60px;animation-delay:-5s}
+.bg span:nth-child(3){width:200px;height:200px;background:#ffd9a8;top:40%;left:60%;opacity:.35;animation-delay:-9s}
+body.dark .bg span{opacity:.18}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-24px) scale(1.08)}}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,49,49,.5)}50%{box-shadow:0 0 0 7px rgba(224,49,49,0)}}
+@keyframes grow{from{width:0}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+.anim{animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
+.tab.anim{animation:fadeUp .4s cubic-bezier(.2,.7,.3,1) both}
+.badge.exp{animation:pulse 1.8s infinite}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--grad);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(11,95,255,.28);border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.2);background:#fff}
+.brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+.brand small{opacity:.9;font-size:12px;font-weight:500}
+.hbtns{display:flex;gap:8px}
+.iconbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;width:auto;margin:0;padding:7px 11px;font-size:15px;backdrop-filter:blur(6px)}
+
+main{padding:16px 14px 120px;max-width:700px;margin:0 auto}
+
+/* cards & stats */
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--line);animation:fadeUp .5s both}
+.card>b:first-child{font-size:15px;font-weight:700;display:block;margin-bottom:6px}
+.greet{font-size:13px;color:var(--muted);margin:2px 2px 12px}
+.greet b{color:var(--text);font-size:20px;font-weight:700;display:block;margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{border-radius:18px;padding:16px;color:#fff;animation:pop .55s cubic-bezier(.2,.7,.3,1) both;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.stat::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);background-size:200% 100%;animation:shine 4s linear infinite;pointer-events:none}
+.stat .sn{font-size:32px;font-weight:800;line-height:1}
+.stat .sl{font-size:13px;opacity:.92;font-weight:500;margin-top:4px}
+.stat.primary{background:linear-gradient(135deg,#0b5fff,#5aa8ff)}
+.stat.danger{background:linear-gradient(135deg,#d92c2c,#ff6b6b)}
+.stat.warn{background:linear-gradient(135deg,#e07b00,#ffb347)}
+.stat.ok{background:linear-gradient(135deg,#128a4c,#4cd38a)}
+.bar{height:6px;background:rgba(255,255,255,.35);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:4px;animation:grow 1s cubic-bezier(.2,.7,.3,1) both}
+
+.alert{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;margin-bottom:8px;border-left:5px solid;background:var(--card);animation:fadeUp .45s both}
+.alert.danger{border-color:var(--danger);background:rgba(224,49,49,.10)}
+.alert.warn{border-color:var(--warn);background:rgba(240,140,0,.12);animation:pulseWarn 2s infinite,fadeUp .45s both}
+@keyframes pulseWarn{0%,100%{box-shadow:0 0 0 0 rgba(240,140,0,.35)}50%{box-shadow:0 0 0 6px rgba(240,140,0,0)}}
+.alert span{font-size:12px;font-weight:700;white-space:nowrap}
+.alert.danger span{color:var(--danger)}
+.alert.warn span{color:var(--warn)}
+.okmsg{color:var(--ok);font-weight:600;padding:8px 2px}
+.expnote{margin-top:10px;font-size:13px;color:var(--muted)}
+.sect{font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;margin:12px 0 8px;color:var(--warn)}
+.sect.muted{color:var(--muted)}
+
+/* buttons */
+button{font-family:inherit;font-size:14.5px;padding:12px 16px;border-radius:14px;border:none;background:var(--grad);color:#fff;font-weight:600;cursor:pointer;width:100%;transition:transform .18s,box-shadow .18s,opacity .18s;box-shadow:0 6px 16px rgba(11,95,255,.25)}
+button:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(11,95,255,.30)}
+button:active{transform:scale(.97)}
+.btn{width:auto;display:inline-block;text-align:center;text-decoration:none}
+.btn.sm{padding:8px 14px;font-size:13px;width:auto}
+.btn.wa{background:linear-gradient(135deg,#128c4a,#25d366);box-shadow:0 6px 16px rgba(37,211,102,.28)}
+.btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--line);box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,#d92c2c,#ff6b6b);box-shadow:0 6px 16px rgba(224,49,49,.25)}
+.btn.gray{background:#7a8499}
+.btn.auto{width:auto}
+.btnlink{display:block;text-align:center;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#128c4a,#25d366);color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;flex:1;box-shadow:0 6px 16px rgba(37,211,102,.28)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.row>.auto{flex:0 0 auto}
+
+input,select,textarea{font-family:inherit;font-size:14.5px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.6);color:var(--text);width:100%;margin-top:6px;outline:none;transition:border .2s,box-shadow .2s,background .2s}
+body.dark input,body.dark textarea{background:rgba(255,255,255,.05)}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(11,95,255,.14)}
+label{font-size:13px;color:var(--muted);display:block;margin-top:12px;font-weight:500}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:12px}
+.check input{width:auto;margin:0}
+
+/* tabs */
+.tab h2{margin:6px 2px 14px;font-size:22px;font-weight:700}
+.tabbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:30;width:min(440px,calc(100% - 24px));background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;display:flex;justify-content:space-around;padding:8px 6px;padding-bottom:8px;box-shadow:0 16px 40px rgba(10,30,80,.18);animation:fadeUp .6s both}
+.tabbar button{background:none;color:var(--muted);width:auto;flex:1;padding:6px 0;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:none;border-radius:16px;transition:all .25s}
+.tabbar button:hover{transform:none;box-shadow:none;background:none}
+.tabbar button span{font-size:19px;transition:transform .25s}
+.tabbar button.active{color:var(--primary);background:rgba(11,95,255,.10)}
+.tabbar button.active span{transform:translateY(-2px) scale(1.15)}
+
+/* vehicles */
+.search{margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 15px;width:auto;white-space:nowrap;font-size:12.5px;font-weight:600;margin:0;box-shadow:none}
+.chip:hover{transform:none}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.vcard{background:var(--card);backdrop-filter:blur(14px);border-radius:var(--radius);margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.vcard:hover{transform:translateY(-2px)}
+.vhead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;cursor:pointer}
+.vnum{font-weight:800;font-size:17px;letter-spacing:.6px}
+.vtype{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500}
+.badge{font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:999px;color:#fff;white-space:nowrap;letter-spacing:.2px}
+.badge.exp{background:var(--danger)}
+.badge.due{background:var(--warn)}
+.badge.ok{background:var(--ok)}
+.badge.none{background:#8a94a8}
+.details{padding:0 18px 16px;animation:pop .35s both;border-top:1px solid var(--line)}
+.docrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.docrow input{width:158px;margin:0;padding:9px 11px;font-size:13px}
+.dlabel{font-weight:600;font-size:14px}
+.dstat{font-size:12px;margin-top:2px;font-weight:600}
+.dstat.danger{color:var(--danger)}
+.dstat.warn{color:var(--warn)}
+.dstat.ok{color:var(--ok)}
+.dstat.muted{color:var(--muted)}
+.note{margin-top:12px}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions button{width:auto;flex:1}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.hot{border:2px solid var(--warn)!important;box-shadow:0 0 0 4px rgba(240,140,0,.18),var(--shadow)!important}
+.hot .vhead .vnum{color:var(--warn)}
+
+/* report */
+.rep-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sum{display:flex;gap:10px;margin-bottom:14px}
+.sum div{flex:1;text-align:center;border-radius:16px;padding:12px 8px;font-size:12px;color:#fff;font-weight:600;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.sum span{display:block;font-size:22px;font-weight:800}
+
+/* auth */
+.auth{max-width:420px;margin:0 auto;padding:44px 16px 30px}
+.auth .hero{text-align:center;margin-bottom:20px;animation:fadeUp .6s both}
+.auth .hero .logo{width:96px;height:96px;border-radius:28px;margin:0 auto 14px;box-shadow:0 14px 34px rgba(11,95,255,.35)}
+.auth .hero h2{margin:0;font-size:26px;font-weight:800;letter-spacing:.2px}
+.auth .hero p{margin:4px 0 0;color:var(--muted);font-size:13.5px;font-weight:500}
+.auth .card{animation:pop .6s cubic-bezier(.2,.7,.3,1) both}
+.auth h3{margin:0 0 2px;font-size:18px;font-weight:700}
+.error{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px;font-weight:600}
+.ok-text{color:var(--ok)!important}
+.link{background:none;color:var(--primary);width:auto;padding:6px;text-decoration:underline;font-weight:600;margin-top:8px;box-shadow:none}
+.link:hover{transform:none;box-shadow:none}
+.credit{text-align:center;margin-top:18px}
+
+/* developer / company highlight */
+.devbar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px auto 0;max-width:700px}
+.devpill{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--shadow);font-size:12.5px;color:var(--muted);animation:fadeUp .6s both}
+.devpill b{color:var(--text);font-weight:700;font-size:13.5px}
+.devpill .dot{width:8px;height:8px;border-radius:50%;background:var(--grad);box-shadow:0 0 0 4px rgba(11,95,255,.15)}
+.credit .devbar{margin-top:0}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,30px);background:rgba(18,28,50,.94);color:#fff;padding:12px 20px;border-radius:16px;font-size:13.5px;font-weight:500;opacity:0;transition:all .35s cubic-bezier(.2,.7,.3,1);pointer-events:none;z-index:50;max-width:90%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* share sheet */
+.sheet{position:fixed;inset:0;background:rgba(8,14,30,.5);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .25s ease both}
+.sheet.hidden{display:none!important}
+.sheetbody{background:var(--card);color:var(--text);width:100%;max-width:660px;max-height:90vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .4s cubic-bezier(.2,.7,.3,1) both;box-shadow:var(--shadow)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+.sheetbody h3{font-size:18px;font-weight:700}
+.sheetbody textarea{height:150px;font-size:13px}
+
+/* footer */
+footer{text-align:center;font-size:12px;color:var(--muted);padding:6px 10px 110px}
+</style>
+</head>
+<body>
+<div class="bg"><span></span><span></span><span></span></div>
+
+<!-- LOGIN / REGISTER -->
+<section id="authView" class="auth">
+  <div class="hero">
+    <img class="logo" src="icon-192.png" alt="Bilshi Transports logo">
+    <h2>Bilshi Vehicles</h2>
+    <p>Fleet document tracking by <b>Bilshi Transports</b></p>
+  </div>
+  <div class="card">
+    <h3 id="authTitle" style="margin:0 0 4px">Login</h3>
+    <p id="authSub" style="margin:0;color:var(--muted);font-size:14px">Sign in to your account</p>
+
+    <label>Username</label>
+    <input id="authUser" autocomplete="username" autocapitalize="none" placeholder="e.g. samir01">
+
+    <label>Password</label>
+    <input id="authPass" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+
+    <div id="confirmWrap" class="hidden">
+      <label>Confirm password</label>
+      <input id="authPass2" type="password" autocomplete="new-password">
+    </div>
+
+    <label class="check"><input type="checkbox" id="showPass" onchange="togglePass()"> Show password</label>
+    <div class="error" id="authError"></div>
+    <button id="authBtn" onclick="submitAuth()" style="margin-top:8px">Login</button>
+    <div style="text-align:center"><button class="link" id="switchBtn" onclick="toggleMode()">New here? Create an account</button></div>
+  </div>
+  <div class="credit devbar">
+    <span class="devpill"><span class="dot"></span>Developer <b>Samir</b></span>
+    <span class="devpill"><span class="dot"></span>Company <b>Bilshi Transports</b></span>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="brand">
+      <img class="logo" src="icon-192.png" alt="Bilshi Transports logo">
+      <div><h1>Bilshi Vehicles</h1><small id="whoami"></small></div>
+    </div>
+    <div class="hbtns">
+      <button class="iconbtn" onclick="toggleTheme()" title="Theme">🌓</button>
+      <button class="iconbtn" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="tab-home" class="tab">
+      <div class="greet" id="greet"></div>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <div class="rep-head"><b>Needs attention</b><span id="alertCount" style="font-size:13px;color:var(--muted)"></span></div>
+        <div id="homeAlerts"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn wa" onclick="shareReport('share')">Share on WhatsApp</button>
+          <button class="btn ghost auto" onclick="shareReport('download')">Save image</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VEHICLES -->
+    <section id="tab-vehicles" class="tab hidden">
+      <h2>My Vehicles</h2>
+      <div class="card">
+        <b>Add a vehicle</b>
+        <div class="row">
+          <input id="vnum" placeholder="RC number (e.g. JH02AK6412)" autocapitalize="characters">
+          <input id="vtype" placeholder="Type (e.g. TANKER 01)">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button onclick="addVehicle()">Add Vehicle</button>
+          <button class="ghost auto" style="width:auto" onclick="importFleet()">Load fleet sheet (22)</button>
+        </div>
+      </div>
+      <input class="search" id="search" placeholder="🔍 Search by RC or type" oninput="setQuery(this.value)">
+      <div class="chips">
+        <button class="chip on" data-f="all" onclick="setFilter('all')">All</button>
+        <button class="chip" data-f="exp" onclick="setFilter('exp')">Expired</button>
+        <button class="chip" data-f="due" onclick="setFilter('due')">Due soon</button>
+        <button class="chip" data-f="ok" onclick="setFilter('ok')">Valid</button>
+        <button class="chip" data-f="none" onclick="setFilter('none')">No dates</button>
+      </div>
+      <button class="btn wa" style="width:100%;margin-bottom:12px" onclick="shareFleet()">Share all vehicles on WhatsApp (image)</button>
+      <div id="vList"></div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="tab-report" class="tab hidden">
+      <h2>Daily Report</h2>
+      <div class="card">
+        <div class="sum" id="repSum"></div>
+        <div id="repList"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn wa" onclick="shareReport('share')">Share image on WhatsApp</button>
+          <button class="btn ghost" onclick="shareText()">Send as text</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost" onclick="shareReport('download')">Download PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab hidden">
+      <h2>Settings</h2>
+      <div class="card">
+        <b>Alerts</b>
+        <label>Highlight papers expiring within</label>
+        <input id="alertDays" value="5 days" disabled>
+        <div class="check" style="margin-top:12px">
+          <button class="btn ghost" onclick="askNotif()">Turn on notifications</button>
+        </div>
+        <div id="notifState" style="font-size:12px;margin-top:6px;color:var(--muted)"></div>
+      </div>
+      <div class="card">
+        <b>Backup</b>
+        <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Save your data to a file, or restore it on another phone.</p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" onclick="exportBackup()">Export backup</button>
+          <label class="btn ghost" style="text-align:center;padding:11px 14px;border-radius:12px;border:1px solid var(--line);color:var(--primary);font-weight:600;cursor:pointer;margin-top:0">
+            Import backup<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <b>Change password</b>
+        <label>Current password</label>
+        <input id="oldPass" type="password">
+        <label>New password</label>
+        <input id="newPass" type="password" placeholder="At least 6 characters">
+        <button onclick="changePassword()" style="margin-top:12px">Update Password</button>
+        <div class="error" id="pwError"></div>
+      </div>
+      <div class="card">
+        <b style="color:var(--danger)">Danger zone</b>
+        <button class="btn danger" style="margin-top:10px" onclick="deleteAccount()">Delete my account</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="active" data-tab="home" onclick="showTab('home')"><span>🏠</span>Home</button>
+    <button data-tab="vehicles" onclick="showTab('vehicles')"><span>🚛</span>Vehicles</button>
+    <button data-tab="report" onclick="showTab('report')"><span>📋</span>Report</button>
+    <button data-tab="settings" onclick="showTab('settings')"><span>⚙️</span>Settings</button>
+  </nav>
+</div>
+
+<footer id="footer" class="hidden">
+  <div class="devbar">
+    <span class="devpill"><span class="dot"></span>Developer <b>Samir</b></span>
+    <span class="devpill"><span class="dot"></span>Company <b>Bilshi Transports</b></span>
+  </div>
+</footer>
+
+<!-- off-screen element used to build the shareable report image -->
+<div id="shot" style="position:fixed;left:-10000px;top:0;width:640px"></div>
+<div id="sheet" class="sheet hidden" onclick="if(event.target===this)closeSheet()">
+  <div class="sheetbody" id="sheetContent"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const APP_NAME = "Bilshi Vehicles";
+const COMPANY = "Bilshi Transports";
+const DOCS = [["insurance","Insurance"],["puc","PUC"],["fitness","Fitness"],["permit","Permit"],["tax","Road Tax"]];
+const FLEET_FIELDS = ["fitness", "tax", "insurance", "puc", "permit"];
+const FLEET = [
+  ["TANKER 01", "JH02AK6412", "2027-01-08", "2027-02-02", "2027-02-05", "2027-03-13", "2031-03-02"],
+  ["TANKER 02", "JH02AV6412", "2028-06-30", "2027-01-11", "2026-12-15", "2027-09-17", "2028-07-17"],
+  ["TANKER 03", "JH02BN6400", "2027-12-07", "2027-01-29", "2027-11-06", "2027-09-11", "2028-12-06"],
+  ["SMALL TANKER 01", "JH13F6412", "2028-01-05", "2027-01-10", "2027-05-03", "2026-12-15", "2026-06-07"],
+  ["SMALL TANKER 02", "JH13F0503", "2026-01-23", "2026-12-23", "2027-09-26", "2026-09-12", "2026-04-28"],
+  ["SMALL TANKER 03", "JH02BC9939", "2026-12-26", "2027-01-07", "2025-09-22", "2025-12-20", ""],
+  ["FORTUNER", "JH02BK0064", "2038-02-03", "2099-12-31", "2027-10-27", "2027-09-26", ""],
+  ["VERNA", "JH02BE0064", "2036-03-29", "2099-12-31", "2027-03-20", "2026-10-16", ""],
+  ["407", "JH13G1264", "2027-10-16", "2026-12-23", "2027-12-10", "2026-06-04", "2031-01-05"],
+  ["CAMPER-01", "JH13L8822", "2027-11-19", "2035-11-17", "2026-11-04", "2026-11-19", ""],
+  ["CAMPER-02", "JH13M0733", "2028-01-09", "2036-01-08", "2026-12-17", "2027-01-09", "2031-02-17"],
+  ["CAMPER-03", "JH13M1472", "2028-01-09", "2036-01-08", "2026-12-17", "2027-01-09", "2031-02-17"],
+  ["CAMPER-04", "JH13M8059", "2028-01-09", "2036-01-08", "2026-12-18", "2027-01-09", "2031-02-17"],
+  ["CAMPER-05", "JH13M1796", "2028-01-09", "2036-01-08", "2026-12-18", "2027-01-09", "2031-02-17"],
+  ["CAMPER-06", "JH02BY4255", "2028-03-11", "2036-03-09", "2027-02-11", "2027-02-11", ""],
+  ["BOLERO B6-01", "JH13L5205", "2040-11-19", "2099-12-31", "2028-11-04", "2026-11-19", ""],
+  ["BOLERO B6-02", "JH13M6241", "2040-12-23", "2099-12-31", "2028-12-06", "2026-12-23", ""],
+  ["BOLERO B6-03", "JH02BX5750", "2041-01-31", "2099-12-31", "2029-06-01", "2027-01-31", ""],
+  ["NEW BOLERO PICKUP", "JH13M4981", "2028-02-05", "2036-02-05", "2027-01-28", "2027-02-05", ""],
+  ["SCORPIO N", "JH02BW0064", "2040-10-19", "2099-12-31", "2028-10-17", "2026-10-19", ""],
+  ["SCORPIO S", "JH02BX1987", "2041-01-18", "2099-12-31", "2028-12-17", "2027-01-18", ""],
+  ["TANKER", "JH02BY6400", "2028-03-08", "2027-03-06", "2027-01-30", "2027-03-09", "2031-03-17"]
+];
+const USERS_KEY = "bvUsers", SESSION_KEY = "bvSession", THEME_KEY = "bvTheme";
+
+let users = load(USERS_KEY, {});
+let session = localStorage.getItem(SESSION_KEY);
+let authMode = "login";
+let filter = "all", query = "", openId = null;
+
+// migrate older data: give every vehicle an id
+Object.values(users).forEach(u => (u.vehicles || []).forEach(v => { if (!v.id) v.id = uid(); }));
+
+/* ---------- basics ---------- */
+function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function saveUsers() { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function me() { return users[session]; }
+function settings() { const u = me(); u.settings = u.settings || { alertDays: 5 }; return u.settings; }
+function alertDays() { return 5; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function todayMid() { const d = new Date(); d.setHours(0,0,0,0); return d; }
+function daysLeft(ds) {
+  if (!ds) return null;
+  const [y,m,d] = ds.split("-").map(Number);
+  return Math.round((new Date(y, m-1, d) - todayMid()) / 86400000);
+}
+function dispDate(ds) {
+  if (!ds) return "-";
+  const [y, m, d] = ds.split("-");
+  if (+y >= 2090) return "Lifetime";
+  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${d}-${M[+m - 1]}-${y}`;
+}
+function docStatus(days, warn) {
+  if (days === null) return { cls: "muted", txt: "No date set" };
+  if (days > 36500) return { cls: "ok", txt: "Lifetime" };
+  if (days < 0) return { cls: "danger", txt: `Expired ${-days} day(s) ago` };
+  if (days === 0) return { cls: "danger", txt: "Expires today" };
+  if (days <= warn) return { cls: "warn", txt: `Expires in ${days} day(s)` };
+  return { cls: "ok", txt: `${days} day(s) left` };
+}
+function vehicleStatus(v) {
+  const w = alertDays();
+  let worst = "none";
+  const rank = { exp: 0, due: 1, ok: 2, none: 3 };
+  DOCS.forEach(([k]) => {
+    const d = daysLeft(v.docs[k]);
+    if (d === null) return;
+    const s = d <= 0 ? "exp" : d <= w ? "due" : "ok";
+    if (worst === "none" || rank[s] < rank[worst]) worst = s;
+  });
+  return worst;
+}
+function urgentDays(v) {
+  let m = null;
+  DOCS.forEach(([k]) => { const d = daysLeft(v.docs[k]); if (d !== null && (m === null || d < m)) m = d; });
+  return m === null ? Infinity : m;
+}
+function byUrgency(a, b) {
+  const A = urgentDays(a), B = urgentDays(b);
+  if (A !== B) return A < B ? -1 : 1;
+  const taxA = daysLeft(a.docs.tax) === A, taxB = daysLeft(b.docs.tax) === B;
+  return (taxA ? 0 : 1) - (taxB ? 0 : 1);
+}
+function collectAlerts() {
+  const out = [], w = alertDays();
+  me().vehicles.forEach(v => DOCS.forEach(([k, label]) => {
+    const d = daysLeft(v.docs[k]);
+    if (d !== null && d <= w) out.push({ id: v.id, num: v.number, type: v.type || "", label, key: k, days: d });
+  }));
+  return out.sort((a, b) => (a.days - b.days) || ((a.key === "tax" ? 0 : 1) - (b.key === "tax" ? 0 : 1)));
+}
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+function fmtDate(d) { return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
+function countOf(st) { return { exp: 0, due: 0, ok: 0, none: 0, ...st } ; }
+
+/* ---------- theme ---------- */
+function applyTheme() {
+  document.body.classList.toggle("dark", localStorage.getItem(THEME_KEY) === "dark");
+}
+function toggleTheme() {
+  localStorage.setItem(THEME_KEY, document.body.classList.contains("dark") ? "light" : "dark");
+  applyTheme();
+}
+
+/* ---------- password hashing (SHA-256 + salt) ---------- */
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+function randomSalt() { return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2,"0")).join(""); }
+function hashPass(pw, salt) { return sha256(salt + ":" + pw); }
+
+/* ---------- auth ---------- */
+function togglePass() {
+  const t = document.getElementById("showPass").checked ? "text" : "password";
+  document.getElementById("authPass").type = t;
+  document.getElementById("authPass2").type = t;
+}
+function toggleMode() {
+  authMode = authMode === "login" ? "register" : "login";
+  const reg = authMode === "register";
+  document.getElementById("authTitle").textContent = reg ? "Create account" : "Login";
+  document.getElementById("authSub").textContent = reg ? "Choose a username and password" : "Sign in to your account";
+  document.getElementById("authBtn").textContent = reg ? "Create account" : "Login";
+  document.getElementById("switchBtn").textContent = reg ? "Already have an account? Login" : "New here? Create an account";
+  document.getElementById("confirmWrap").classList.toggle("hidden", !reg);
+  document.getElementById("authError").textContent = "";
+}
+async function submitAuth() {
+  const err = document.getElementById("authError");
+  err.textContent = "";
+  const username = document.getElementById("authUser").value.trim().toLowerCase();
+  const pass = document.getElementById("authPass").value;
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return err.textContent = "Username: 3-20 letters, numbers or underscore.";
+  if (pass.length < 6) return err.textContent = "Password must be at least 6 characters.";
+  if (authMode === "register") {
+    if (pass !== document.getElementById("authPass2").value) return err.textContent = "Passwords do not match.";
+    if (users[username]) return err.textContent = "This username is already taken.";
+    const salt = randomSalt();
+    users[username] = { salt, hash: await hashPass(pass, salt), vehicles: [], settings: { alertDays: 5 }, created: new Date().toISOString() };
+    saveUsers();
+  } else {
+    const u = users[username];
+    if (!u || (await hashPass(pass, u.salt)) !== u.hash) return err.textContent = "Wrong username or password.";
+  }
+  session = username;
+  localStorage.setItem(SESSION_KEY, session);
+  document.getElementById("authUser").value = "";
+  document.getElementById("authPass").value = "";
+  document.getElementById("authPass2").value = "";
+  showApp();
+}
+function logout() {
+  session = null; localStorage.removeItem(SESSION_KEY);
+  showAuth();
+}
+function showAuth() {
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("footer").classList.add("hidden");
+  document.getElementById("authView").classList.remove("hidden");
+}
+function showApp() {
+  document.getElementById("authView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  document.getElementById("footer").classList.remove("hidden");
+  document.getElementById("whoami").textContent = "Signed in as " + session;
+  showTab("home");
+  updateNotifState();
+  dailyCheck();
+}
+async function changePassword() {
+  const err = document.getElementById("pwError");
+  err.className = "error"; err.textContent = "";
+  const u = me();
+  if ((await hashPass(document.getElementById("oldPass").value, u.salt)) !== u.hash) return err.textContent = "Current password is wrong.";
+  const np = document.getElementById("newPass").value;
+  if (np.length < 6) return err.textContent = "New password must be at least 6 characters.";
+  u.salt = randomSalt();
+  u.hash = await hashPass(np, u.salt);
+  saveUsers();
+  document.getElementById("oldPass").value = "";
+  document.getElementById("newPass").value = "";
+  err.className = "error ok-text"; err.textContent = "Password updated.";
+}
+function deleteAccount() {
+  askConfirm("Delete your account and all vehicle data? This cannot be undone.", doDeleteAccount);
+}
+function doDeleteAccount() {
+  delete users[session];
+  saveUsers();
+  logout();
+}
+
+/* ---------- tabs ---------- */
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach(t => {
+    const show = t.id === "tab-" + name;
+    t.classList.toggle("hidden", !show);
+    if (show) { t.classList.remove("anim"); void t.offsetWidth; t.classList.add("anim"); }
+  });
+  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  renderAll();
+}
+function renderAll() {
+  renderHome(); renderVehicles(); renderReport(); renderSettings();
+}
+
+/* ---------- home ---------- */
+function renderHome() {
+  if (!session) return;
+  const vs = me().vehicles.map(vehicleStatus);
+  const c = s => vs.filter(x => x === s).length;
+  const total = vs.length || 1;
+  const stats = [["Total", vs.length, "primary", 100], ["Expired", c("exp"), "danger", c("exp")/total*100],
+                 ["Due soon", c("due"), "warn", c("due")/total*100], ["Valid", c("ok"), "ok", c("ok")/total*100]];
+  document.getElementById("stats").innerHTML = stats.map(([l, n, cls, pct], i) =>
+    `<div class="stat ${cls}" style="animation-delay:${i*80}ms"><div class="sn">${n}</div><div class="sl">${l}</div><div class="bar"><i style="width:${Math.round(pct)}%"></i></div></div>`
+  ).join("");
+  document.getElementById("greet").innerHTML = `${greeting()}<b>${esc(session)}</b>`;
+  const a = collectAlerts();
+  const up = a.filter(x => x.days >= 0);
+  const ex = a.filter(x => x.days < 0);
+  document.getElementById("alertCount").textContent = up.length ? `${up.length} expiring in 5 days` : "";
+  document.getElementById("homeAlerts").innerHTML = (up.length
+    ? up.slice(0, 8).map(alertItem).join("")
+    : `<div class="okmsg">No paper expires in the next 5 days.</div>`)
+    + (ex.length ? `<div class="expnote">Already expired: ${ex.length} paper(s). See the Report tab.</div>` : "");
+}
+function alertItem(a) {
+  const cls = a.days <= 0 ? "danger" : "warn";
+  const txt = a.days < 0 ? `Expired ${-a.days}d ago` : a.days === 0 ? "Expires today" : `Expires in ${a.days}d`;
+  return `<div class="alert ${cls}"><div><b>${esc(a.num)}</b> · ${a.label}<div style="font-size:12px;color:var(--muted)">${esc(a.type)}</div></div><span>${txt}</span></div>`;
+}
+
+/* ---------- vehicles ---------- */
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f === f));
+  renderVehicles();
+}
+function setQuery(q) { query = q.trim().toLowerCase(); renderVehicles(); }
+function toggleOpen(id) { openId = openId === id ? null : id; renderVehicles(); }
+
+function renderVehicles() {
+  if (!session) return;
+  const order = { exp: 0, due: 1, none: 2, ok: 3 };
+  const list = me().vehicles
+    .filter(v => (filter === "all" || vehicleStatus(v) === filter) &&
+                 (!query || (v.number + " " + (v.type || "")).toLowerCase().includes(query)))
+    .sort((a, b) => (order[vehicleStatus(a)] - order[vehicleStatus(b)]) || byUrgency(a, b));
+  document.getElementById("vList").innerHTML = list.length
+    ? list.map((v, i) => vehicleCard(v, i)).join("")
+    : `<div class="empty">No vehicles found. Add one or import the fleet list.</div>`;
+}
+function vehicleCard(v, i) {
+  const st = vehicleStatus(v);
+  const label = { exp: "Expired", due: "Due soon", ok: "Valid", none: "No dates" }[st];
+  return `<div class="vcard anim ${st === "due" ? "hot" : ""}" style="animation-delay:${i*40}ms">
+    <div class="vhead" onclick="toggleOpen('${v.id}')">
+      <div><div class="vnum">${esc(v.number)}</div><div class="vtype">${esc(v.type || "Vehicle")}</div></div>
+      <span class="badge ${st}">${label}</span>
+    </div>
+    ${openId === v.id ? detailHTML(v) : ""}
+  </div>`;
+}
+function detailHTML(v) {
+  let h = `<div class="details">`;
+  DOCS.forEach(([k, l]) => {
+    const s = docStatus(daysLeft(v.docs[k]), alertDays());
+    h += `<div class="docrow">
+      <div><div class="dlabel">${l}</div><div class="dstat ${s.cls}">${s.txt}</div></div>
+      <input type="date" value="${esc(v.docs[k] || "")}" onchange="setDate('${v.id}','${k}',this.value)">
+    </div>`;
+  });
+  h += `<input class="note" placeholder="Notes (optional)" value="${esc(v.notes || "")}" onchange="setNote('${v.id}',this.value)">`;
+  h += `<div class="actions">
+      <button class="btn sm wa" onclick="waVehicle('${v.id}')">Share image</button>
+      <button class="btn sm danger" onclick="delVehicle('${v.id}')">Delete</button>
+    </div></div>`;
+  return h;
+}
+function findV(id) { return me().vehicles.find(v => v.id === id); }
+function saveAndRender() { saveUsers(); renderAll(); }
+
+function addVehicle() {
+  const num = document.getElementById("vnum").value.trim().toUpperCase();
+  const type = document.getElementById("vtype").value.trim();
+  if (!num) return toast("Please enter the RC number");
+  if (me().vehicles.some(v => v.number === num)) return toast("This RC is already added");
+  me().vehicles.push({ id: uid(), number: num, type, docs: {}, notes: "" });
+  document.getElementById("vnum").value = "";
+  document.getElementById("vtype").value = "";
+  saveAndRender();
+  toast("Vehicle added");
+}
+function importFleet() {
+  askConfirm("Load the 22 vehicles from the fleet sheet? Dates for these vehicles will be set to the sheet values (notes are kept).", doImportFleet);
+}
+function doImportFleet() {
+  let added = 0, updated = 0;
+  FLEET.forEach(([type, num, ...dates]) => {
+    const docs = {};
+    FLEET_FIELDS.forEach((k, i) => { if (dates[i]) docs[k] = dates[i]; });
+    const v = me().vehicles.find(x => x.number === num);
+    if (v) { v.type = type; v.docs = docs; updated++; }
+    else { me().vehicles.push({ id: uid(), number: num, type, docs, notes: "" }); added++; }
+  });
+  saveAndRender();
+  toast(`${added} added, ${updated} updated from fleet sheet`);
+}
+function setDate(id, key, val) { findV(id).docs[key] = val; saveAndRender(); }
+function setNote(id, val) { findV(id).notes = val; saveUsers(); }
+function delVehicle(id) {
+  askConfirm("Delete this vehicle?", () => doDelVehicle(id));
+}
+function doDelVehicle(id) {
+  me().vehicles = me().vehicles.filter(v => v.id !== id);
+  openId = null;
+  saveAndRender();
+}
+
+/* ---------- report & sharing ---------- */
+function renderReport() {
+  if (!session) return;
+  const a = collectAlerts();
+  const ex = a.filter(x => x.days <= 0).length, du = a.length - ex;
+  document.getElementById("repSum").innerHTML =
+    `<div style="background:var(--danger)">Expired<br><span style="font-size:20px">${ex}</span></div>
+     <div style="background:var(--warn)">Due soon<br><span style="font-size:20px">${du}</span></div>
+     <div style="background:var(--ok)">Valid<br><span style="font-size:20px">${me().vehicles.length - a.length > 0 ? me().vehicles.filter(v => vehicleStatus(v) === "ok").length : 0}</span></div>`;
+  const up = a.filter(x => x.days >= 0), exp = a.filter(x => x.days < 0);
+  document.getElementById("repList").innerHTML =
+    `<div class="sect">Expiring in the next 5 days</div>` +
+    (up.length ? up.map(alertItem).join("") : `<div class="okmsg">None.</div>`) +
+    (exp.length ? `<div class="sect muted">Already expired</div>` + exp.map(alertItem).join("") : "");
+}
+
+function reportText() {
+  const a = collectAlerts();
+  let t = `*${APP_NAME} - Document Report*\n${fmtDate(new Date())}\n\n`;
+  if (!a.length) t += `All papers are valid for the next ${alertDays()} days.\n`;
+  else {
+    const ex = a.filter(x => x.days <= 0), du = a.filter(x => x.days > 0);
+    if (ex.length) { t += "*EXPIRED / EXPIRING TODAY*\n"; ex.forEach(x => t += `• ${x.num} - ${x.label}: ${x.days < 0 ? (-x.days) + " day(s) ago" : "today"}\n`); t += "\n"; }
+    if (du.length) { t += "*DUE SOON*\n"; du.forEach(x => t += `• ${x.num} - ${x.label}: in ${x.days} day(s)\n`); }
+  }
+  t += `\n_Developer: Samir | ${COMPANY}_`;
+  return t;
+}
+function shareText() {
+  openSheet(sheetHTML("Daily report", reportText()));
+}
+function colorOf(cls) { return { danger: "#e03131", warn: "#f08c00", ok: "#1b9e5a", muted: "#8a94a8" }[cls] || "#8a94a8"; }
+function vColor(st) { return { exp: "#e03131", due: "#f08c00", ok: "#1b9e5a", none: "#8a94a8" }[st]; }
+function vLabel(st) { return { exp: "Expired", due: "Due soon", ok: "Valid", none: "No dates" }[st]; }
+function shotFooter() {
+  return `<div style="padding:14px 22px;font-size:13px;color:#6b7385;display:flex;justify-content:space-between;border-top:1px solid #e4eaf4">
+    <span>Developer: <b style="color:#1b2333">Samir</b></span><span>Company: <b style="color:#1b2333">${COMPANY}</b></span></div>`;
+}
+function shotHeader(title) {
+  return `<div style="background:linear-gradient(135deg,#0d6efd,#5b9bff);color:#fff;padding:24px 28px">
+    <div style="font-size:24px;font-weight:800">🚚 Bilshi Vehicles</div>
+    <div style="font-size:14px;opacity:.92;margin-top:4px">${title} · ${fmtDate(new Date())}</div></div>`;
+}
+
+function vehicleText(v) {
+  const lines = DOCS.map(([k, l]) => {
+    const s = docStatus(daysLeft(v.docs[k]), alertDays());
+    return `• ${l}: ${v.docs[k] ? dispDate(v.docs[k]) : "not set"} (${s.txt})`;
+  }).join("\n");
+  return `*${APP_NAME}*\nVehicle: *${v.number}*${v.type ? " (" + v.type + ")" : ""}\n\n${lines}\n\n_Developer: Samir | ${COMPANY}_`;
+}
+function fleetText() {
+  const vs = me().vehicles;
+  const cnt = s => vs.filter(v => vehicleStatus(v) === s).length;
+  let t = `*${APP_NAME} - Fleet Status*\n${fmtDate(new Date())}\n\nTotal: ${vs.length} | Expired: ${cnt("exp")} | Due soon: ${cnt("due")} | Valid: ${cnt("ok")}\n\n`;
+  vs.forEach(v => { t += `• ${v.number}${v.type ? " (" + v.type + ")" : ""}: ${vLabel(vehicleStatus(v))}\n`; });
+  return t + `\n_Developer: Samir | ${COMPANY}_`;
+}
+
+function buildVehicleShotHTML(v) {
+  const st = vehicleStatus(v);
+  const rows = DOCS.map(([k, l]) => {
+    const s = docStatus(daysLeft(v.docs[k]), alertDays());
+    return `<tr>
+      <td style="padding:12px 14px;border-bottom:1px solid #e4eaf4;font-weight:700">${l}</td>
+      <td style="padding:12px 14px;border-bottom:1px solid #e4eaf4">${dispDate(v.docs[k])}</td>
+      <td style="padding:12px 14px;border-bottom:1px solid #e4eaf4"><span style="background:${colorOf(s.cls)};color:#fff;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:700">${s.txt}</span></td>
+    </tr>`;
+  }).join("");
+  return `<div style="font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#fff;border-radius:18px;overflow:hidden;width:640px;color:#1b2333">
+    ${shotHeader("Vehicle document details")}
+    <div style="padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e4eaf4">
+      <div><div style="font-size:24px;font-weight:800">${esc(v.number)}</div><div style="color:#6b7385;font-size:15px">${esc(v.type || "Vehicle")}</div></div>
+      <span style="background:${vColor(st)};color:#fff;padding:8px 16px;border-radius:20px;font-weight:700">${vLabel(st)}</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:15px">
+      <thead><tr style="background:#eef3fb;text-align:left;color:#6b7385;font-size:13px">
+        <th style="padding:10px 14px">DOCUMENT</th><th style="padding:10px 14px">EXPIRY DATE</th><th style="padding:10px 14px">STATUS</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${v.notes ? `<div style="padding:12px 28px;font-size:14px;color:#6b7385">Notes: ${esc(v.notes)}</div>` : ""}
+    ${shotFooter()}
+  </div>`;
+}
+
+function buildFleetShotHTML(list, page, total) {
+  const tint = { danger: "#ffe3e3", warn: "#fff1d6", ok: "#e3f7ec", muted: "#f1f3f7" };
+  const head = ["INSURANCE", "PUC", "FITNESS", "PERMIT", "ROAD TAX"].map(h =>
+    `<th style="padding:10px 6px;text-align:center;font-size:11px">${h}</th>`).join("");
+  const rows = list.map(v => {
+    const st = vehicleStatus(v);
+    const rowBg = { exp: "#fff0f0", due: "#fff8ec", ok: "#fff", none: "#fff" }[st];
+    const cells = DOCS.map(([k]) => {
+      const s = docStatus(daysLeft(v.docs[k]), alertDays());
+      const bg = tint[s.cls] || tint.muted;
+      const col = colorOf(s.cls);
+      const short = s.cls === "danger" ? "EXPIRED" : s.cls === "warn" ? "DUE" : s.cls === "ok" ? "OK" : "-";
+      return `<td style="padding:7px 5px;border-bottom:1px solid #e4eaf4;text-align:center;background:${bg}">
+        <div style="font-size:11px;font-weight:800;color:${col}">${short}</div>
+        <div style="font-size:11px;color:#1b2333;margin-top:2px;font-weight:${s.cls === "danger" || s.cls === "warn" ? "700" : "400"}">${dispDate(v.docs[k])}</div></td>`;
+    }).join("");
+    return `<tr style="background:${rowBg}">
+      <td style="padding:8px 10px;border-bottom:1px solid #e4eaf4;font-weight:700;font-size:13px;border-left:6px solid ${vColor(st)}">${esc(v.number)}<div style="font-size:11px;color:#6b7385;font-weight:400">${esc(v.type || "")}</div></td>
+      ${cells}
+      <td style="padding:8px 6px;border-bottom:1px solid #e4eaf4;text-align:center"><span style="background:${vColor(st)};color:#fff;padding:4px 9px;border-radius:14px;font-size:11px;font-weight:700;white-space:nowrap">${vLabel(st).toUpperCase()}</span></td>
+    </tr>`;
+  }).join("");
+  return `<div style="font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#fff;border-radius:18px;overflow:hidden;width:640px;color:#1b2333">
+    ${shotHeader("Fleet status" + (total > 1 ? ` · Page ${page} of ${total}` : ""))}
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr style="background:#eef3fb;color:#6b7385">
+        <th style="padding:10px;text-align:left;font-size:11px">VEHICLE</th>${head}<th style="padding:10px 6px;font-size:11px">STATUS</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="padding:10px 16px;font-size:12px;color:#6b7385">
+      <span style="background:#ffe3e3;padding:2px 6px;border-radius:4px;color:#e03131;font-weight:700">EXPIRED</span> &nbsp;
+      <span style="background:#fff1d6;padding:2px 6px;border-radius:4px;color:#f08c00;font-weight:700">DUE (within 5 days)</span> &nbsp;
+      <span style="background:#e3f7ec;padding:2px 6px;border-radius:4px;color:#1b9e5a;font-weight:700">OK</span>
+    </div>
+    ${shotFooter()}
+  </div>`;
+}
+
+async function renderToBlob(html) {
+  const el = document.getElementById("shot");
+  el.innerHTML = html;
+  try {
+    const canvas = await html2canvas(el, { scale: 2, backgroundColor: null });
+    return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("no blob")), "image/png"));
+  } finally {
+    el.innerHTML = "";
+  }
+}
+
+// Shows image previews plus a WhatsApp share button (native share sheet) or save links as fallback
+function showFilesUI(files, text, extra, label) {
+  const urls = files.map(f => URL.createObjectURL(f));
+  const canShare = !!(navigator.canShare && navigator.canShare({ files }));
+  extra.innerHTML = urls.map(u => `<img src="${u}" alt="" style="width:100%;border-radius:12px;margin:6px 0">`).join("")
+    + (canShare ? `<button class="btn wa" id="shareFilesBtn" style="width:100%;margin-top:6px">${label}</button>` : "")
+    + urls.map((u, i) => `<a class="btnlink" style="margin-top:6px;background:var(--primary)" href="${u}" download="${files[i].name}">Save ${files[i].name}</a>`).join("")
+    + `<p style="font-size:12px;color:var(--muted);margin:8px 0 0">${canShare ? "Tap the green button to send the image on WhatsApp." : "This browser cannot attach images directly. Save the image, then attach it in WhatsApp."}</p>`;
+  if (canShare) {
+    document.getElementById("shareFilesBtn").onclick = async () => {
+      try { await navigator.share({ files, title: APP_NAME, text }); }
+      catch (e) { if (e.name !== "AbortError") toast("Sharing not available here. Use Save."); }
+    };
+  }
+}
+
+function waVehicle(id) { shareVehicleImage(id); }
+
+async function shareVehicleImage(id) {
+  const v = findV(id);
+  const text = vehicleText(v);
+  openSheet(sheetHTML("Vehicle " + v.number, text));
+  const extra = document.getElementById("sheetExtra");
+  extra.innerHTML = `<p style="font-size:13px;color:var(--muted)">Creating image...</p>`;
+  if (typeof html2canvas === "undefined") { extra.innerHTML = `<p style="font-size:13px;color:var(--muted)">Image needs internet. Use the text below.</p>`; return; }
+  try {
+    const blob = await renderToBlob(buildVehicleShotHTML(v));
+    showFilesUI([new File([blob], `${v.number}.png`, { type: "image/png" })], text, extra, `Share ${v.number} on WhatsApp`);
+  } catch (e) {
+    extra.innerHTML = `<p style="color:var(--danger)">Could not create image. Use the text below.</p>`;
+  }
+}
+
+async function shareFleet() {
+  const vs = [...me().vehicles].sort(byUrgency);
+  if (!vs.length) return toast("No vehicles yet");
+  const pages = [];
+  for (let i = 0; i < vs.length; i += 10) pages.push(vs.slice(i, i + 10));
+  const text = fleetText();
+  openSheet(sheetHTML(`All vehicles (${vs.length})`, text));
+  const extra = document.getElementById("sheetExtra");
+  if (typeof html2canvas === "undefined") { extra.innerHTML = `<p style="font-size:13px;color:var(--muted)">Image needs internet. Use the text below.</p>`; return; }
+  extra.innerHTML = `<p style="font-size:13px;color:var(--muted)">Creating ${pages.length} image(s)...</p>`;
+  try {
+    const files = [];
+    for (let i = 0; i < pages.length; i++) {
+      const blob = await renderToBlob(buildFleetShotHTML(pages[i], i + 1, pages.length));
+      files.push(new File([blob], `bilshi-fleet-${i + 1}.png`, { type: "image/png" }));
+    }
+    showFilesUI(files, text, extra, `Share ${files.length} image(s) on WhatsApp`);
+  } catch (e) {
+    extra.innerHTML = `<p style="color:var(--danger)">Could not create images. Use the text below.</p>`;
+  }
+}
+
+/* ---------- share sheet (works even when pop-ups are blocked) ---------- */
+function openSheet(html) {
+  document.getElementById("sheetContent").innerHTML = html;
+  document.getElementById("sheet").classList.remove("hidden");
+}
+function closeSheet() {
+  document.getElementById("sheet").classList.add("hidden");
+}
+function waLink(text) { return "https://wa.me/?text=" + encodeURIComponent(text); }
+function sheetHTML(title, text) {
+  return `<h3 style="margin:0 0 10px">${esc(title)}</h3>
+    <div id="sheetExtra"></div>
+    <textarea id="sheetText" readonly style="width:100%;height:150px;font-family:inherit;font-size:14px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin-top:8px">${esc(text)}</textarea>
+    <div class="row" style="margin-top:10px">
+      <a class="btnlink" href="${waLink(text)}" target="_blank" rel="noopener">Open WhatsApp</a>
+      <button class="btn ghost auto" style="width:auto" onclick="copyText('sheetText')">Copy text</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Tip: "Copy text", then open WhatsApp and paste it into the chat you want.</p>
+    <button class="btn ghost" style="margin-top:12px;width:100%" onclick="closeSheet()">Close</button>`;
+}
+function copyText(id) {
+  const t = document.getElementById(id);
+  t.removeAttribute("readonly"); t.select(); t.setSelectionRange(0, 99999);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  t.setAttribute("readonly", "");
+  toast(ok ? "Text copied. Paste it in WhatsApp." : "Long-press the text and copy it");
+}
+
+function buildShotHTML() {
+  const a = collectAlerts();
+  const dt = fmtDate(new Date());
+  const ex = a.filter(x => x.days < 0);
+  const up = a.filter(x => x.days >= 0);
+  const rowFor = (x, expired) => {
+    const c = expired ? "#e03131" : "#f08c00";
+    const t = x.days < 0 ? `EXPIRED ${-x.days} day(s) ago` : x.days === 0 ? "EXPIRES TODAY" : `Expires in ${x.days} day(s)`;
+    return `<tr style="background:${expired ? "#fff0f0" : "#fff"}">
+      <td style="padding:12px 14px;border-bottom:1px solid #e4eaf4;font-weight:700">${esc(x.num)}<div style="font-size:12px;color:#6b7385;font-weight:400">${esc(x.type)}</div></td>
+      <td style="padding:12px 14px;border-bottom:1px solid #e4eaf4">${x.label}</td>
+      <td style="padding:12px 14px;border-bottom:1px solid #e4eaf4"><span style="background:${c};color:#fff;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap">${t}</span></td>
+    </tr>`;
+  };
+  const sectionRow = (title, color) =>
+    `<tr><td colspan="3" style="padding:10px 14px;background:${color};color:#fff;font-weight:800;font-size:14px;letter-spacing:.5px">${title}</td></tr>`;
+  const emptyRow = msg => `<tr><td colspan="3" style="padding:14px;text-align:center;color:#1b9e5a;font-weight:700">${msg}</td></tr>`;
+
+  let body = "";
+  body += sectionRow(`EXPIRED (${ex.length})`, "#e03131");
+  body += ex.length ? ex.map(x => rowFor(x, true)).join("") : emptyRow("No paper is expired");
+  body += sectionRow(`EXPIRING IN 5 DAYS (${up.length})`, "#f08c00");
+  body += up.length ? up.map(x => rowFor(x, false)).join("") : emptyRow("No paper expires in the next 5 days");
+
+  return `<div style="font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#fff;border-radius:18px;overflow:hidden;width:640px;color:#1b2333">
+    <div style="background:linear-gradient(135deg,#0d6efd,#5b9bff);color:#fff;padding:26px 28px">
+      <div style="font-size:26px;font-weight:800">🚚 Bilshi Vehicles</div>
+      <div style="opacity:.92;font-size:14px;margin-top:4px">Document expiry report · ${dt}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:15px">
+      <thead><tr style="background:#eef3fb;text-align:left;color:#6b7385;font-size:13px">
+        <th style="padding:10px 14px">VEHICLE</th><th style="padding:10px 14px">DOCUMENT</th><th style="padding:10px 14px">STATUS</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    ${shotFooter()}
+  </div>`;
+}
+
+async function shareReport() {
+  const text = reportText();
+  openSheet(sheetHTML("Daily report", text));
+  const extra = document.getElementById("sheetExtra");
+  if (typeof html2canvas === "undefined") { extra.innerHTML = `<p style="font-size:13px;color:var(--muted)">Image needs internet. Use the text below.</p>`; return; }
+  extra.innerHTML = `<p style="font-size:13px;color:var(--muted)">Creating report image...</p>`;
+  try {
+    const blob = await renderToBlob(buildShotHTML());
+    showFilesUI([new File([blob], "bilshi-vehicles-report.png", { type: "image/png" })], text, extra, "Share report on WhatsApp");
+  } catch (e) {
+    extra.innerHTML = `<p style="color:var(--danger)">Could not create image. Use the text below.</p>`;
+  }
+}
+
+/* ---------- in-page confirm (browser confirm() is blocked in some viewers) ---------- */
+function askConfirm(msg, onYes) {
+  openSheet(`<h3 style="margin:0 0 10px">Please confirm</h3>
+    <p style="margin:0 0 14px;font-size:15px">${esc(msg)}</p>
+    <div class="row">
+      <button class="btn danger" id="cfYes" style="width:100%">Yes, continue</button>
+      <button class="btn ghost" style="width:100%" onclick="closeSheet()">Cancel</button>
+    </div>`);
+  document.getElementById("cfYes").onclick = () => { closeSheet(); onYes(); };
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  if (!session) return;
+  document.getElementById("alertDays").value = alertDays();
+  updateNotifState();
+}
+function setAlertDays(v) {
+  const n = Math.min(60, Math.max(1, parseInt(v, 10) || 5));
+  settings().alertDays = n;
+  saveAndRender();
+  toast(`You will be warned ${n} day(s) before expiry`);
+}
+function exportBackup() {
+  const data = { app: APP_NAME, user: session, vehicles: me().vehicles, settings: settings() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `bilshi-backup-${session}.json`;
+  a.click();
+}
+function importBackup(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result);
+      if (!Array.isArray(j.vehicles)) throw new Error("bad");
+      me().vehicles = j.vehicles.map(v => ({ ...v, id: v.id || uid() }));
+      if (j.settings) me().settings = j.settings;
+      saveAndRender();
+      toast("Backup restored");
+    } catch (e) { toast("Invalid backup file"); }
+  };
+  r.readAsText(f);
+  ev.target.value = "";
+}
+
+/* ---------- notifications ---------- */
+async function notify(msg) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const opts = { body: msg, icon: "icon-192.png", badge: "icon-192.png" };
+  const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+  if (reg) reg.showNotification(APP_NAME, opts);
+  else new Notification(APP_NAME, opts);
+}
+function dailyCheck() {
+  if (!session) return;
+  const key = "lastNotify_" + session, today = todayMid().toDateString();
+  if (localStorage.getItem(key) === today) return;
+  localStorage.setItem(key, today);
+  const a = collectAlerts();
+  if (a.length) notify(`${a.length} paper(s) need attention. Open the app to check.`);
+}
+async function askNotif() {
+  if (!("Notification" in window)) return toast("Notifications not supported here");
+  const p = await Notification.requestPermission();
+  updateNotifState();
+  if (p === "granted") dailyCheck();
+}
+function updateNotifState() {
+  const el = document.getElementById("notifState");
+  if (!el || !("Notification" in window)) return;
+  el.textContent = Notification.permission === "granted" ? "Notifications are ON." : "Notifications are OFF.";
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && session) { renderHome(); dailyCheck(); }
+});
+
+/* ---------- start ---------- */
+applyTheme();
+if (session && users[session]) showApp();
+else { session = null; showAuth(); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
